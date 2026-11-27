@@ -9,9 +9,15 @@
  * As cores reais ficam em variáveis --cl-* (trocadas no modo escuro) e o
  * @theme inline as expõe como utilitários do Tailwind: bg-surface, text-fg-muted,
  * border-border, text-positive etc. Use SEMPRE os tokens, nunca cores cruas.
+ *
+ * Contraste (WCAG AA) verificado nos dois temas:
+ * - fg, fg-muted e fg-subtle ≥ 4,5:1 sobre bg, surface e surface-2;
+ * - brand/positive/negative/warning/info ≥ 4,5:1 sobre surface e sobre o próprio "-soft";
+ * - borda de campos (input) ≥ 3:1 sobre surface (componentes não textuais, WCAG 1.4.11).
  */
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
 
   --color-bg: var(--cl-bg);
   --color-surface: var(--cl-surface);
@@ -19,6 +25,8 @@
   --color-surface-3: var(--cl-surface-3);
   --color-border: var(--cl-border);
   --color-border-strong: var(--cl-border-strong);
+  /* Borda de campos de formulário (mais forte, para atingir 3:1) */
+  --color-input: var(--cl-input);
   --color-fg: var(--cl-fg);
   --color-fg-muted: var(--cl-fg-muted);
   --color-fg-subtle: var(--cl-fg-subtle);
@@ -38,47 +46,83 @@
   --color-info-soft: var(--cl-info-soft);
 
   --color-ring: var(--cl-ring);
+  /* Fundo translúcido atrás de painéis (ex.: explicação "?" no celular) */
+  --color-overlay: var(--cl-overlay);
+
+  /* Sombras discretas: só onde ajudam a separar camadas */
+  --shadow-card: var(--cl-shadow-card);
+  --shadow-raised: var(--cl-shadow-raised);
+  --shadow-popover: var(--cl-shadow-popover);
+
+  --animate-pop-in: cl-pop-in 140ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-sheet-in: cl-sheet-in 200ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-fade-in: cl-fade-in 160ms ease-out;
+
+  @keyframes cl-pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+    }
+  }
+  @keyframes cl-sheet-in {
+    from {
+      opacity: 0.6;
+      transform: translateY(24px);
+    }
+  }
+  @keyframes cl-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 :root {
   --cl-bg: #f6f7f9;
   --cl-surface: #ffffff;
-  --cl-surface-2: #f1f3f6;
-  --cl-surface-3: #e7eaef;
-  --cl-border: #e3e7ed;
-  --cl-border-strong: #cbd2dc;
+  --cl-surface-2: #f2f4f7;
+  --cl-surface-3: #e8ebf0;
+  --cl-border: #e2e6ec;
+  --cl-border-strong: #c9d0da;
+  --cl-input: #828da0;
   --cl-fg: #0f1729;
-  --cl-fg-muted: #4f5b6d;
-  --cl-fg-subtle: #7a8599;
+  --cl-fg-muted: #4b5668;
+  --cl-fg-subtle: #5f6b7e;
 
   --cl-brand: #2f5bea;
   --cl-brand-hover: #2449c7;
   --cl-brand-fg: #ffffff;
-  --cl-brand-soft: #e8eefd;
+  --cl-brand-soft: #ebf0fe;
 
-  --cl-positive: #0f8a4f;
-  --cl-positive-soft: #e3f5ec;
-  --cl-negative: #c9332b;
-  --cl-negative-soft: #fbe9e8;
-  --cl-warning: #a35f00;
+  --cl-positive: #0b7a45;
+  --cl-positive-soft: #e3f4ea;
+  --cl-negative: #c2302a;
+  --cl-negative-soft: #fcebea;
+  --cl-warning: #8f5300;
   --cl-warning-soft: #fdf1dc;
   --cl-info: #2f5bea;
-  --cl-info-soft: #e8eefd;
+  --cl-info-soft: #ebf0fe;
 
   --cl-ring: #2f5bea;
+  --cl-overlay: rgb(15 23 41 / 0.36);
+
+  --cl-shadow-card: 0 1px 2px 0 rgb(16 24 40 / 0.04);
+  --cl-shadow-raised: 0 1px 2px 0 rgb(16 24 40 / 0.06), 0 1px 3px 0 rgb(16 24 40 / 0.06);
+  --cl-shadow-popover: 0 18px 40px -12px rgb(16 24 40 / 0.22), 0 4px 12px -4px rgb(16 24 40 / 0.1);
   color-scheme: light;
 }
 
 .dark {
   --cl-bg: #0b0f14;
-  --cl-surface: #121820;
-  --cl-surface-2: #18202a;
-  --cl-surface-3: #212b37;
-  --cl-border: #232d3a;
-  --cl-border-strong: #334155;
+  --cl-surface: #11161d;
+  --cl-surface-2: #171e27;
+  --cl-surface-3: #202934;
+  --cl-border: #222b37;
+  --cl-border-strong: #344155;
+  --cl-input: #5d6a7e;
   --cl-fg: #e7ebf1;
-  --cl-fg-muted: #a3adbd;
-  --cl-fg-subtle: #7a8597;
+  --cl-fg-muted: #a6b0bf;
+  --cl-fg-subtle: #8c97a8;
 
   --cl-brand: #6b8cff;
   --cl-brand-hover: #87a2ff;
@@ -86,26 +130,50 @@
   --cl-brand-soft: #1a2442;
 
   --cl-positive: #3ccf84;
-  --cl-positive-soft: #10291d;
+  --cl-positive-soft: #0f2a1d;
   --cl-negative: #ff6b63;
-  --cl-negative-soft: #331614;
+  --cl-negative-soft: #34171a;
   --cl-warning: #f5b544;
   --cl-warning-soft: #2e230f;
-  --cl-info: #6b8cff;
+  --cl-info: #7d9bff;
   --cl-info-soft: #1a2442;
 
   --cl-ring: #6b8cff;
+  --cl-overlay: rgb(0 0 0 / 0.6);
+
+  /* No escuro, sombras quase não aparecem: a separação vem das bordas */
+  --cl-shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --cl-shadow-raised: 0 1px 3px 0 rgb(0 0 0 / 0.45);
+  --cl-shadow-popover: 0 18px 44px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.04);
   color-scheme: dark;
+}
+
+/* Esconde a barra de rolagem mantendo a rolagem (abas no celular) */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    /* Âncoras (#secao) não ficam escondidas atrás do cabeçalho fixo */
+    scroll-padding-top: 5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   body {
     @apply bg-bg text-fg font-sans antialiased;
     min-height: 100dvh;
+    /* Rede de segurança: nada deve gerar rolagem horizontal da página no celular.
+       "clip" (e não "hidden") não cria contêiner de rolagem, então position: sticky continua funcionando. */
+    overflow-x: clip;
   }
   /* Números alinhados em colunas (tabelas, cards de métricas) */
   .tabular {
@@ -114,5 +182,42 @@
   :focus-visible {
     outline: 2px solid var(--cl-ring);
     outline-offset: 2px;
+  }
+  ::selection {
+    background-color: color-mix(in oklab, var(--cl-brand) 22%, transparent);
+  }
+  /* O preflight do Tailwind 4 usa cursor padrão em botões; em um app web, a mãozinha ajuda */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled),
+  label[for] {
+    cursor: pointer;
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* Ícone do calendário nativo herda a cor do texto no modo escuro */
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.7;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+}
+
+/* Acessibilidade: quem pede menos movimento não vê animações nem rolagem suave */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
