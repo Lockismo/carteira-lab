@@ -160,7 +160,7 @@ export function RebalancePanel({
       </Card>
       <Card>
         <CardContent className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm tabular-nums">
+          <table className="w-full min-w-[680px] text-sm tabular-nums [&_td]:px-2 [&_th]:px-2 [&_td:first-child]:pl-0 [&_th:first-child]:pl-0">
             <thead>
               <tr className="text-left text-xs text-fg-subtle">
                 <th className="pb-2 font-medium">Regra</th>
