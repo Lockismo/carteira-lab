@@ -1,21 +1,155 @@
 /*
- * Paleta dos gráficos (propriedade do módulo de gráficos — src/components/charts).
- * Variáveis --chart-* trocam no modo escuro. Placeholder inicial; será refinada.
+ * Paleta dos gráficos (propriedade do módulo src/components/charts).
+ *
+ * Todas as cores foram validadas com o validador da skill de dataviz
+ * (faixa de luminosidade, croma mínimo, separação para daltonismo — protan,
+ * deutan e tritan —, separação para visão normal e contraste ≥ 3:1 contra a
+ * superfície). O modo escuro NÃO é uma inversão automática: cada cor é um passo
+ * próprio, validado contra a superfície escura (#11161d).
+ *
+ * Os valores das rampas (sequencial e divergente) e da paleta categórica são
+ * espelhados em src/components/charts/colors.ts (usados no <canvas> e no mapa de
+ * calor); o teste src/components/charts/utils.test.ts garante que não divirjam.
+ *
+ * Regras de uso:
+ * - "Carteira" é sempre a série mais forte (azul da marca, traço mais grosso).
+ * - Texto nunca usa a cor da série: rótulos e valores usam os tokens de texto.
+ * - Cores categóricas em ordem fixa; acima de 10 itens, o excedente vira "Outros".
  */
 :root {
+  /* Séries temporais (validadas todas contra todas) */
   --chart-portfolio: #2f5bea;
-  --chart-cdi: #c27803;
-  --chart-benchmark: #64748b;
-  --chart-ipca: #9333ea;
-  --chart-grid: #e3e7ed;
-  --chart-axis: #7a8599;
+  --chart-cdi: #ef6505;
+  --chart-benchmark: #24a592;
+  --chart-ipca: #9a2068;
+
+  /* Comparação de rebalanceamento (mesmo conjunto validado, outra entidade) */
+  --chart-rebal-nenhum: #9a2068;
+  --chart-rebal-mensal: #2f5bea;
+  --chart-rebal-trimestral: #ef6505;
+  --chart-rebal-anual: #24a592;
+
+  /* Marcadores da fronteira eficiente */
+  --chart-user: #2f5bea;
+  --chart-max-sharpe: #ef6505;
+  --chart-min-variance: #9a2068;
+  --chart-asset: #5f6b7e;
+
+  /* Estrutura: grade e eixos recessivos, um passo fora da superfície */
+  --chart-grid: #e8ebf0;
+  --chart-axis: #c9d0da;
+  --chart-zero: #828da0;
+  --chart-crosshair: #828da0;
+  --chart-drawdown-fill: rgb(47 91 234 / 0.14);
+  --chart-recovery-fill: rgb(194 48 42 / 0.07);
+
+  /* Categórica (alocação): ordem fixa; validada em pares adjacentes e no fechamento do anel */
+  --chart-cat-1: #2f5bea;
+  --chart-cat-2: #f47230;
+  --chart-cat-3: #00b894;
+  --chart-cat-4: #f2a600;
+  --chart-cat-5: #ee7fac;
+  --chart-cat-6: #008a17;
+  --chart-cat-7: #3caeb4;
+  --chart-cat-8: #ec4647;
+  --chart-cat-9: #6c3678;
+  --chart-cat-10: #a94e00;
+  --chart-cat-other: #7b8186;
+  --chart-unallocated: #e8ebf0;
+
+  /* Sequencial (nuvem da fronteira, cor = Sharpe): um matiz, claro → escuro; extremo claro ≥ 2:1 */
+  --chart-seq-1: #7bc0bc;
+  --chart-seq-2: #65a9a6;
+  --chart-seq-3: #4f9491;
+  --chart-seq-4: #397f7c;
+  --chart-seq-5: #226a68;
+  --chart-seq-6: #015654;
+  --chart-seq-7: #014140;
+
+  /* Divergente (correlação −1 … 0 … +1): azul ← neutro → vermelho */
+  --chart-div-1: #0555b7;
+  --chart-div-2: #5c8acf;
+  --chart-div-3: #a4bde3;
+  --chart-div-4: #edf0f4;
+  --chart-div-5: #e9b1aa;
+  --chart-div-6: #d77268;
+  --chart-div-7: #be2323;
 }
 
 .dark {
   --chart-portfolio: #6b8cff;
-  --chart-cdi: #f5b544;
-  --chart-benchmark: #94a3b8;
-  --chart-ipca: #c084fc;
-  --chart-grid: #232d3a;
-  --chart-axis: #7a8597;
+  --chart-cdi: #fa6e1d;
+  --chart-benchmark: #37b78a;
+  --chart-ipca: #c547a3;
+
+  --chart-rebal-nenhum: #c547a3;
+  --chart-rebal-mensal: #6b8cff;
+  --chart-rebal-trimestral: #fa6e1d;
+  --chart-rebal-anual: #37b78a;
+
+  --chart-user: #6b8cff;
+  --chart-max-sharpe: #fa6e1d;
+  --chart-min-variance: #c547a3;
+  --chart-asset: #a6b0bf;
+
+  --chart-grid: #1d2530;
+  --chart-axis: #344155;
+  --chart-zero: #5d6a7e;
+  --chart-crosshair: #5d6a7e;
+  --chart-drawdown-fill: rgb(107 140 255 / 0.18);
+  --chart-recovery-fill: rgb(255 107 99 / 0.08);
+
+  --chart-cat-1: #6b8cff;
+  --chart-cat-2: #e76624;
+  --chart-cat-3: #00a888;
+  --chart-cat-4: #d28e05;
+  --chart-cat-5: #e24d8b;
+  --chart-cat-6: #0aac23;
+  --chart-cat-7: #047396;
+  --chart-cat-8: #eb6263;
+  --chart-cat-9: #9e45b1;
+  --chart-cat-10: #9a5332;
+  --chart-cat-other: #727c86;
+  --chart-unallocated: #202934;
+
+  /* No escuro a rampa se inverte: Sharpe baixo = escuro (perto da superfície), alto = claro */
+  --chart-seq-1: #076963;
+  --chart-seq-2: #277e78;
+  --chart-seq-3: #3e948d;
+  --chart-seq-4: #54aba3;
+  --chart-seq-5: #69c2ba;
+  --chart-seq-6: #7fdad1;
+  --chart-seq-7: #95f2e9;
+
+  --chart-div-1: #70adfb;
+  --chart-div-2: #567db0;
+  --chart-div-3: #3c506b;
+  --chart-div-4: #23272c;
+  --chart-div-5: #6b3f3c;
+  --chart-div-6: #af5b56;
+  --chart-div-7: #f97770;
+}
+
+/* Recharts: sem contorno de foco no SVG inteiro (o foco aparece nos elementos internos) */
+.chart-root .recharts-wrapper:focus,
+.chart-root .recharts-surface:focus {
+  outline: none;
+}
+.chart-root .recharts-wrapper:focus-visible {
+  outline: 2px solid var(--cl-ring);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* Rótulos sobre as linhas: halo da cor da superfície para continuarem legíveis */
+.chart-halo {
+  paint-order: stroke;
+  stroke: var(--cl-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* Números de eixo e tooltip alinhados */
+.chart-root .recharts-cartesian-axis-tick-value {
+  font-variant-numeric: tabular-nums;
 }
