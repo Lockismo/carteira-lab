@@ -1,0 +1,90 @@
+import type { Asset } from '../../types'
+
+/**
+ * Lista local de ativos populares da B3: reserva para o autocomplete quando a busca
+ * da brapi.dev estiver fora do ar (ou o limite de consultas sem token estourar).
+ */
+const s = (ticker: string, name: string): Asset => ({ ticker, name, kind: 'acao' })
+const f = (ticker: string, name: string): Asset => ({ ticker, name, kind: 'fii' })
+const e = (ticker: string, name: string): Asset => ({ ticker, name, kind: 'etf' })
+const b = (ticker: string, name: string): Asset => ({ ticker, name, kind: 'bdr' })
+
+export const POPULAR_TICKERS: Asset[] = [
+  // Ações
+  s('PETR4', 'Petrobras PN'),
+  s('PETR3', 'Petrobras ON'),
+  s('VALE3', 'Vale ON'),
+  s('ITUB4', 'Itaú Unibanco PN'),
+  s('BBDC4', 'Bradesco PN'),
+  s('BBAS3', 'Banco do Brasil ON'),
+  s('B3SA3', 'B3 ON'),
+  s('ABEV3', 'Ambev ON'),
+  s('WEGE3', 'WEG ON'),
+  s('ITSA4', 'Itaúsa PN'),
+  s('BPAC11', 'BTG Pactual Unit'),
+  s('SANB11', 'Santander Brasil Unit'),
+  s('ELET3', 'Eletrobras ON'),
+  s('SUZB3', 'Suzano ON'),
+  s('RENT3', 'Localiza ON'),
+  s('RADL3', 'Raia Drogasil ON'),
+  s('PRIO3', 'PRIO ON'),
+  s('GGBR4', 'Gerdau PN'),
+  s('JBSS3', 'JBS ON'),
+  s('EQTL3', 'Equatorial ON'),
+  s('VIVT3', 'Telefônica Brasil ON'),
+  s('TAEE11', 'Taesa Unit'),
+  s('EGIE3', 'Engie Brasil ON'),
+  s('CMIG4', 'Cemig PN'),
+  s('SBSP3', 'Sabesp ON'),
+  s('LREN3', 'Lojas Renner ON'),
+  s('MGLU3', 'Magazine Luiza ON'),
+  s('BBSE3', 'BB Seguridade ON'),
+  s('CSAN3', 'Cosan ON'),
+  s('RAIL3', 'Rumo ON'),
+  s('EMBR3', 'Embraer ON'),
+  s('TOTS3', 'Totvs ON'),
+  s('HYPE3', 'Hypera ON'),
+  s('KLBN11', 'Klabin Unit'),
+  s('CPLE6', 'Copel PNB'),
+  s('UGPA3', 'Ultrapar ON'),
+  s('VBBR3', 'Vibra ON'),
+  s('CYRE3', 'Cyrela ON'),
+  // ETFs
+  e('BOVA11', 'iShares Ibovespa'),
+  e('IVVB11', 'iShares S&P 500 (em reais)'),
+  e('SMAL11', 'iShares Small Cap'),
+  e('BOVV11', 'It Now Ibovespa'),
+  e('HASH11', 'Hashdex Nasdaq Crypto Index'),
+  e('GOLD11', 'Trend Ouro'),
+  e('DIVO11', 'It Now Dividendos'),
+  e('NASD11', 'Trend Nasdaq 100'),
+  e('XINA11', 'Trend China'),
+  e('IMAB11', 'It Now IMA-B'),
+  // FIIs
+  f('HGLG11', 'Pátria Log FII'),
+  f('KNRI11', 'Kinea Renda Imobiliária FII'),
+  f('KNIP11', 'Kinea Índices de Preços FII'),
+  f('KNCR11', 'Kinea Rendimentos Imobiliários FII'),
+  f('MXRF11', 'Maxi Renda FII'),
+  f('XPML11', 'XP Malls FII'),
+  f('VISC11', 'Vinci Shopping Centers FII'),
+  f('BTLG11', 'BTG Pactual Logística FII'),
+  f('HGBS11', 'Hedge Brasil Shopping FII'),
+  f('HGRU11', 'Pátria Renda Urbana FII'),
+  f('XPLG11', 'XP Log FII'),
+  f('HGCR11', 'Pátria Recebíveis Imobiliários FII'),
+  f('VGHF11', 'Valora Hedge Fund FII'),
+  f('CPTS11', 'Capitânia Securities II FII'),
+  f('IRDM11', 'Iridium Recebíveis Imobiliários FII'),
+  f('RBRF11', 'RBR Alpha Multiestratégia FII'),
+  f('PVBI11', 'VBI Prime Properties FII'),
+  f('BRCO11', 'Bresco Logística FII'),
+  // BDRs
+  b('AAPL34', 'Apple (BDR)'),
+  b('MSFT34', 'Microsoft (BDR)'),
+  b('AMZO34', 'Amazon (BDR)'),
+  b('GOGL34', 'Alphabet (BDR)'),
+  b('NVDC34', 'NVIDIA (BDR)'),
+  b('TSLA34', 'Tesla (BDR)'),
+  b('MELI34', 'Mercado Livre (BDR)'),
+]
