@@ -16,6 +16,7 @@
  *   rebalanceia em dates[0] (a carteira já nasce nos pesos alvo) nem na última data.
  */
 import type { ISODate, RebalanceFrequency } from '../../types'
+import { formatPercent } from '../format'
 import { parseISODate } from './dates'
 import type { SimulationInput, SimulationResult } from './types'
 
@@ -49,6 +50,14 @@ export function isPeriodEnd(date: ISODate, nextDate: ISODate, frequency: Rebalan
   return periodKey(date, frequency) !== periodKey(nextDate, frequency)
 }
 
+/**
+ * Soma dos pesos em % para mensagens de erro. Com 2 casas, uma soma como 99,9998%
+ * apareceria como "100,00%" (mensagem contraditória); perto de 100% usamos 4 casas.
+ */
+export function formatWeightSum(sum: number): string {
+  return formatPercent(sum, Math.abs(sum - 1) < 1e-4 ? 4 : 2)
+}
+
 /** Valida os pesos e devolve uma cópia normalizada (soma exatamente 1). */
 export function normalizeWeights(weights: readonly number[]): number[] {
   if (weights.length === 0) throw new Error('A carteira precisa ter pelo menos um ativo.')
@@ -59,7 +68,7 @@ export function normalizeWeights(weights: readonly number[]): number[] {
     sum += w
   }
   if (Math.abs(sum - 1) > WEIGHT_SUM_TOLERANCE) {
-    throw new Error(`Os pesos da carteira somam ${(sum * 100).toFixed(4).replace('.', ',')}%; a soma precisa ser 100%.`)
+    throw new Error(`Os pesos da carteira somam ${formatWeightSum(sum)}; a soma precisa ser 100%.`)
   }
   return weights.map((w) => w / sum)
 }

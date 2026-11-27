@@ -3,12 +3,12 @@
  * de forma pura e síncrona. A única exceção é a fronteira eficiente: aqui só montamos
  * a entrada (frontierInput); a interface a calcula com runFrontier (Web Worker).
  */
-import { CDI_TICKER } from '../../types'
+import { BENCHMARK_TICKER, CDI_TICKER } from '../../types'
 import { alignSeries } from './align'
 import type { AnalysisInput, AnalysisResult, RebalanceComparisonEntry } from './extraTypes'
 import { buildFrontierInput } from './frontier'
 import { buildIpcaIndex, computeMetrics, drawdownSeries, wealthFromReturns } from './metrics'
-import { REBALANCE_FREQUENCIES, simulatePortfolio, WEIGHT_SUM_TOLERANCE } from './portfolio'
+import { formatWeightSum, REBALANCE_FREQUENCIES, simulatePortfolio, WEIGHT_SUM_TOLERANCE } from './portfolio'
 import { correlationMatrix } from './stats'
 import type { SimulationResult } from './types'
 
@@ -28,8 +28,7 @@ function validate(input: AnalysisInput): void {
     sum += item.weight
   }
   if (Math.abs(sum - 1) > WEIGHT_SUM_TOLERANCE) {
-    const pct = (sum * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })
-    throw new Error(`Os pesos da carteira somam ${pct}%; ajuste para que somem exatamente 100%.`)
+    throw new Error(`Os pesos da carteira somam ${formatWeightSum(sum)}; ajuste para que somem exatamente 100%.`)
   }
   if (!Number.isFinite(input.initialValue) || input.initialValue <= 0) {
     throw new Error('O valor inicial precisa ser maior que zero.')
@@ -37,7 +36,8 @@ function validate(input: AnalysisInput): void {
   for (const item of items) {
     const t = item.asset.ticker
     if (t === CDI_TICKER) continue
-    const points = input.prices[t]
+    // O próprio Ibovespa como ativo usa a série do benchmark (mesma regra de alignSeries)
+    const points = input.prices[t] ?? (t === BENCHMARK_TICKER ? input.benchmark : undefined)
     if (!points || !points.some((p) => Number.isFinite(p.price) && p.price > 0)) {
       throw new Error(`Não há dados de preço para ${t}. Verifique o ticker ou tente novamente mais tarde.`)
     }
