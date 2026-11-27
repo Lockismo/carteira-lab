@@ -3,21 +3,20 @@
  * e ao motor de cálculo. Devolve tudo o que a página do simulador precisa exibir.
  *
  * Fluxo:
- * 1. Ibovespa (define o calendário de pregões) + preços de cada ativo — em paralelo,
- *    com cache (TanStack Query em memória + IndexedDB na camada de dados).
+ * 1. Ibovespa (calendário de pregões) + preços de cada ativo, em paralelo e com cache
+ *    (TanStack Query em memória + IndexedDB na camada de dados).
  * 2. Com o calendário, resolve a janela (1/3/5 anos ou personalizada).
  * 3. CDI e IPCA da janela, direto do Banco Central.
- * 4. runAnalysis (síncrono, poucos milissegundos) e, em seguida, a fronteira
- *    eficiente num Web Worker (não trava a interface).
+ * 4. runAnalysis (síncrono, poucos milissegundos) e a fronteira eficiente num Web Worker.
  *
- * Se a carteira atual estiver inválida (ex.: pesos somando 90%), os resultados
+ * Se a carteira editada estiver inválida (ex.: pesos somando 90%), os resultados
  * continuam mostrando a última carteira válida (isOutdated = true).
  */
 import { useQueries, useQuery } from '@tanstack/react-query'
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { fetchBenchmark, fetchCdiDaily, fetchIpcaMonthly, fetchPriceSeries, toUserMessage } from '../lib/data'
-import { runAnalysis, runFrontier, resolvePeriod, type AnalysisResult, type FrontierResult, type PeriodRange } from '../lib/finance'
-import { marketTickers, validatePortfolio, type PortfolioState } from '../state/portfolio'
+import { resolvePeriod, runAnalysis, runFrontier, type AnalysisResult, type FrontierResult, type PeriodRange } from '../lib/finance'
+import { marketTickers, sumWeights, validatePortfolio, type PortfolioState } from '../state/portfolio'
 import type { ISODate, PriceSeries, QualityIssue } from '../types'
 
 export interface AnalysisError {
@@ -38,54 +37,45 @@ export interface FrontierState {
 
 export interface PortfolioAnalysis {
   status: 'loading' | 'error' | 'ready'
-  /** Progresso do carregamento de dados (para a mensagem "Carregando…") */
   progress: { done: number; total: number }
   errors: AnalysisError[]
   /** Avisos não fatais (ex.: IPCA indisponível) */
   notices: string[]
-  result: AnalysisResult | null
   /** O que exibir: o resultado atual ou, enquanto recarrega, o anterior */
-  displayResult: AnalysisResult | null
+  result: AnalysisResult | null
   /** true quando há um resultado antigo na tela e um novo está sendo calculado */
   isRefreshing: boolean
   range: PeriodRange | null
   /** Carteira efetivamente analisada (a última válida) */
   analyzedState: PortfolioState
-  /** true quando a carteira editada é inválida e os resultados são da anterior */
   isOutdated: boolean
   /** Ativos cujos preços vieram de uma cópia antiga do cache (API fora do ar) */
   staleTickers: string[]
   /** Problemas de qualidade dos dados DENTRO da janela analisada */
   quality: TickerQuality[]
-  /** Datas mínima e máxima disponíveis no calendário (para o período personalizado) */
   availableRange: { min: ISODate; max: ISODate } | null
   frontier: FrontierState
   retry: () => void
 }
 
-const BENCHMARK_KEY = ['precos', '^BVSP'] as const
-
 export function usePortfolioAnalysis(state: PortfolioState): PortfolioAnalysis {
-  // Guarda a última carteira válida; edições inválidas não apagam os resultados.
+  // Última carteira válida ("ajuste de estado durante a renderização", padrão do React)
   const isValid = validatePortfolio(state).isValid
   const [lastValid, setLastValid] = useState<PortfolioState>(state)
-  useEffect(() => {
-    if (isValid) setLastValid(state)
-  }, [isValid, state])
+  if (isValid && lastValid !== state) setLastValid(state)
   // useDeferredValue: digitar um peso não trava a tela enquanto recalculamos
   const analyzed = useDeferredValue(isValid ? state : lastValid)
 
   const tickers = useMemo(() => marketTickers(analyzed.items), [analyzed.items])
 
   // 1) Ibovespa + preços dos ativos
-  const benchmarkQuery = useQuery({
-    queryKey: BENCHMARK_KEY,
-    queryFn: ({ signal }) => fetchBenchmark({ signal }),
-  })
+  const benchmarkQuery = useQuery({ queryKey: ['precos', '^BVSP'], queryFn: ({ signal }) => fetchBenchmark({ signal }) })
   const priceQueries = useQueries({
     queries: tickers.map((ticker) => ({
       queryKey: ['precos', ticker],
       queryFn: ({ signal }: { signal: AbortSignal }) => fetchPriceSeries(ticker, { signal }),
+      // Ticker inexistente não melhora tentando de novo
+      retry: (count: number, err: unknown) => count < 1 && !(err instanceof Error && 'retryable' in err && err.retryable === false),
     })),
   })
 
@@ -113,9 +103,9 @@ export function usePortfolioAnalysis(state: PortfolioState): PortfolioAnalysis {
     queryKey: ['ipca', range?.start, range?.end],
     queryFn: ({ signal }) => fetchIpcaMonthly(range!.start, range!.end, { signal }),
     enabled: !!range,
+    retry: 1,
   })
 
-  // Erros de carregamento
   const errors: AnalysisError[] = []
   if (benchmarkQuery.error) errors.push({ ticker: '^BVSP', message: `Ibovespa: ${toUserMessage(benchmarkQuery.error)}` })
   priceQueries.forEach((q, i) => {
@@ -128,8 +118,6 @@ export function usePortfolioAnalysis(state: PortfolioState): PortfolioAnalysis {
   const allPricesLoaded = priceData.every((d): d is PriceSeries => !!d)
   const ipcaSettled = ipcaQuery.isSuccess || ipcaQuery.isError
   const ready = !!benchmarkQuery.data && allPricesLoaded && !!range && !!cdiQuery.data && ipcaSettled
-
-  // Chave estável dos dados: evita recalcular quando nada mudou de verdade
   const priceStamp = priceQueries.map((q) => q.dataUpdatedAt).join(',')
 
   // 4) Análise completa (pura e síncrona)
@@ -140,8 +128,11 @@ export function usePortfolioAnalysis(state: PortfolioState): PortfolioAnalysis {
       tickers.forEach((t, i) => {
         prices[t] = (priceData[i] as PriceSeries).points
       })
+      // A validação da tela aceita soma 100% ± 0,01 p.p.; o motor exige soma exata → normalizamos
+      const sum = sumWeights(analyzed.items)
+      const items = analyzed.items.map((i) => ({ ...i, weight: i.weight / sum }))
       const result = runAnalysis({
-        items: analyzed.items,
+        items,
         prices,
         benchmark: benchmarkQuery.data.points,
         cdi: cdiQuery.data,
@@ -155,37 +146,41 @@ export function usePortfolioAnalysis(state: PortfolioState): PortfolioAnalysis {
     } catch (e) {
       return { result: null, error: toUserMessage(e) }
     }
-    // priceStamp representa priceData; tickers/analyzed cobrem o resto
+    // priceStamp representa priceData (array novo a cada renderização)
     // oxlint-disable-next-line react/exhaustive-deps
   }, [ready, priceStamp, benchmarkQuery.dataUpdatedAt, cdiQuery.dataUpdatedAt, ipcaQuery.dataUpdatedAt, range, analyzed, tickers])
   if (analysis.error) errors.push({ message: analysis.error })
 
-  // 5) Fronteira eficiente no Web Worker — só recalcula se ativos, janela ou pesos mudarem
-  const result = analysis.result
-  // Enquanto uma nova janela/ativo carrega, mantemos o último resultado na tela (sem "piscar")
+  // Enquanto uma nova janela/ativo carrega, mantemos o último resultado na tela
+  const current = analysis.result
   const [lastResult, setLastResult] = useState<AnalysisResult | null>(null)
-  useEffect(() => {
-    if (result) setLastResult(result)
-  }, [result])
-  const frontierKey = result
-    ? `${result.aligned.effectiveStart}|${result.aligned.effectiveEnd}|${result.frontierInput.tickers.join(',')}|${result.frontierInput.userWeights.map((w) => w.toFixed(6)).join(',')}`
+  if (current && current !== lastResult) setLastResult(current)
+  const shown = current ?? (errors.length === 0 ? lastResult : null)
+
+  // 5) Fronteira eficiente no Web Worker: só recalcula se ativos, janela ou pesos mudarem
+  const frontierKey = current
+    ? `${current.aligned.effectiveStart}|${current.aligned.effectiveEnd}|${current.frontierInput.tickers.join(',')}|${current.frontierInput.userWeights.map((w) => w.toFixed(6)).join(',')}`
     : null
-  const [frontier, setFrontier] = useState<FrontierState>({ status: 'idle', result: null, error: null })
+  const [frontierDone, setFrontierDone] = useState<{ key: string; result: FrontierResult | null; error: string | null } | null>(null)
   useEffect(() => {
-    if (!frontierKey || !result) return
+    if (!frontierKey || !current) return
     const controller = new AbortController()
-    setFrontier((f) => ({ status: 'loading', result: f.result, error: null }))
-    runFrontier(result.frontierInput, controller.signal).then(
-      (r) => setFrontier({ status: 'ready', result: r, error: null }),
+    runFrontier(current.frontierInput, controller.signal).then(
+      (r) => setFrontierDone({ key: frontierKey, result: r, error: null }),
       (e: unknown) => {
         if (e instanceof DOMException && e.name === 'AbortError') return
-        setFrontier({ status: 'error', result: null, error: toUserMessage(e) })
+        setFrontierDone({ key: frontierKey, result: null, error: toUserMessage(e) })
       },
     )
     return () => controller.abort()
-    // result é lido do fechamento; frontierKey resume o que importa dele
+    // current é lido do fechamento; frontierKey resume o que importa dele
     // oxlint-disable-next-line react/exhaustive-deps
   }, [frontierKey])
+  const frontier: FrontierState = !frontierDone
+    ? { status: frontierKey ? 'loading' : 'idle', result: null, error: null }
+    : frontierDone.key === frontierKey
+      ? { status: frontierDone.error ? 'error' : 'ready', result: frontierDone.result, error: frontierDone.error }
+      : { status: 'loading', result: frontierDone.result, error: null }
 
   const notices: string[] = []
   if (ipcaQuery.isError) notices.push('Não foi possível carregar o IPCA agora; o retorno real e a linha de inflação ficarão indisponíveis.')
@@ -197,12 +192,13 @@ export function usePortfolioAnalysis(state: PortfolioState): PortfolioAnalysis {
 
   // Qualidade dos dados: só o que cai dentro da janela efetiva interessa ao usuário
   const quality: TickerQuality[] = []
-  const shown = result ?? lastResult
   if (shown) {
     const s = shown.aligned.effectiveStart
     const e = shown.aligned.effectiveEnd
+    const inPortfolio = new Set(shown.aligned.tickers)
     const seriesList = [...priceData, benchmarkQuery.data].filter((d): d is PriceSeries => !!d)
     for (const series of seriesList) {
+      if (series.ticker !== '^BVSP' && !inPortfolio.has(series.ticker)) continue
       const issues = series.quality.filter((q) => q.end >= s && q.start <= e)
       if (issues.length > 0) quality.push({ ticker: series.ticker === '^BVSP' ? 'Ibovespa' : series.ticker, issues })
     }
@@ -210,36 +206,30 @@ export function usePortfolioAnalysis(state: PortfolioState): PortfolioAnalysis {
 
   const total = tickers.length + 3 // ativos + Ibovespa + CDI + IPCA
   const done =
-    priceQueries.filter((q) => q.isSuccess).length +
-    (benchmarkQuery.isSuccess ? 1 : 0) +
-    (cdiQuery.isSuccess ? 1 : 0) +
-    (ipcaSettled ? 1 : 0)
+    priceQueries.filter((q) => q.isSuccess).length + (benchmarkQuery.isSuccess ? 1 : 0) + (cdiQuery.isSuccess ? 1 : 0) + (ipcaSettled ? 1 : 0)
 
-  const retry = useCallback(() => {
+  const retry = () => {
     if (benchmarkQuery.isError) void benchmarkQuery.refetch()
     priceQueries.forEach((q) => {
       if (q.isError) void q.refetch()
     })
     if (cdiQuery.isError) void cdiQuery.refetch()
     if (ipcaQuery.isError) void ipcaQuery.refetch()
-  }, [benchmarkQuery, priceQueries, cdiQuery, ipcaQuery])
-
-  const availableRange = calendar && calendar.length > 0 ? { min: calendar[0], max: calendar[calendar.length - 1] } : null
+  }
 
   return {
-    status: result ? 'ready' : errors.length > 0 ? 'error' : 'loading',
+    status: current ? 'ready' : errors.length > 0 ? 'error' : 'loading',
     progress: { done, total },
     errors,
     notices,
-    result,
-    displayResult: result ?? (errors.length === 0 ? lastResult : null),
-    isRefreshing: !result && errors.length === 0 && !!lastResult,
+    result: shown,
+    isRefreshing: !current && errors.length === 0 && !!lastResult,
     range,
     analyzedState: analyzed,
     isOutdated: !isValid,
     staleTickers,
     quality,
-    availableRange,
+    availableRange: calendar && calendar.length > 0 ? { min: calendar[0], max: calendar[calendar.length - 1] } : null,
     frontier,
     retry,
   }

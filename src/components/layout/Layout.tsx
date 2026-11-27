@@ -12,6 +12,8 @@ import { cn } from '../ui/cn'
 import { GitHubIcon, LinkedInIcon } from './BrandIcons'
 import { Logo } from './Logo'
 
+const CURRENT_YEAR = new Date().getFullYear()
+
 export function Container({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn('mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8', className)}>{children}</div>
 }
@@ -100,7 +102,7 @@ function Footer() {
               <GitHubIcon /> GitHub
             </a>
           </div>
-          <p className="text-xs text-fg-subtle">© {new Date().getFullYear()} Carteira Lab</p>
+          <p className="text-xs text-fg-subtle">© {CURRENT_YEAR} Carteira Lab</p>
         </div>
       </Container>
     </footer>

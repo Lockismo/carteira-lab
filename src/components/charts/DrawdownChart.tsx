@@ -143,7 +143,8 @@ export function DrawdownChart({ data, maxDrawdown, height = 260, className }: Pr
                 strokeWidth={2}
                 label={{
                   value: `Máx.: ${formatPercent(maxDrawdown.value, 1)}`,
-                  position: 'bottom',
+                  // Fundo perto da borda direita: rótulo à esquerda do ponto, para não ser cortado
+                  position: troughT > isoToTime(data[0].date) + 0.8 * (isoToTime(data[data.length - 1].date) - isoToTime(data[0].date)) ? 'left' : 'bottom',
                   fill: CHART_VARS.text,
                   fontSize: 12,
                   fontWeight: 600,

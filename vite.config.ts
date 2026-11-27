@@ -56,6 +56,8 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'node',
       include: ['src/**/*.test.ts', 'api/**/*.test.ts'],
+      // Testes estatísticos da fronteira (milhares de sorteios) passam de 5 s em máquinas lentas
+      testTimeout: 30_000,
     },
   }
 })
