@@ -1,0 +1,21 @@
+/*
+ * Paleta dos gráficos (propriedade do módulo de gráficos — src/components/charts).
+ * Variáveis --chart-* trocam no modo escuro. Placeholder inicial; será refinada.
+ */
+:root {
+  --chart-portfolio: #2f5bea;
+  --chart-cdi: #c27803;
+  --chart-benchmark: #64748b;
+  --chart-ipca: #9333ea;
+  --chart-grid: #e3e7ed;
+  --chart-axis: #7a8599;
+}
+
+.dark {
+  --chart-portfolio: #6b8cff;
+  --chart-cdi: #f5b544;
+  --chart-benchmark: #94a3b8;
+  --chart-ipca: #c084fc;
+  --chart-grid: #232d3a;
+  --chart-axis: #7a8597;
+}

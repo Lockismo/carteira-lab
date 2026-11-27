@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "./styles/charts.css";
+
+/* Modo escuro por classe (.dark no <html>), controlado pelo seletor de tema */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens semânticos.
+ * As cores reais ficam em variáveis --cl-* (trocadas no modo escuro) e o
+ * @theme inline as expõe como utilitários do Tailwind: bg-surface, text-fg-muted,
+ * border-border, text-positive etc. Use SEMPRE os tokens, nunca cores cruas.
+ */
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-bg: var(--cl-bg);
+  --color-surface: var(--cl-surface);
+  --color-surface-2: var(--cl-surface-2);
+  --color-surface-3: var(--cl-surface-3);
+  --color-border: var(--cl-border);
+  --color-border-strong: var(--cl-border-strong);
+  --color-fg: var(--cl-fg);
+  --color-fg-muted: var(--cl-fg-muted);
+  --color-fg-subtle: var(--cl-fg-subtle);
+
+  --color-brand: var(--cl-brand);
+  --color-brand-hover: var(--cl-brand-hover);
+  --color-brand-fg: var(--cl-brand-fg);
+  --color-brand-soft: var(--cl-brand-soft);
+
+  --color-positive: var(--cl-positive);
+  --color-positive-soft: var(--cl-positive-soft);
+  --color-negative: var(--cl-negative);
+  --color-negative-soft: var(--cl-negative-soft);
+  --color-warning: var(--cl-warning);
+  --color-warning-soft: var(--cl-warning-soft);
+  --color-info: var(--cl-info);
+  --color-info-soft: var(--cl-info-soft);
+
+  --color-ring: var(--cl-ring);
+}
+
+:root {
+  --cl-bg: #f6f7f9;
+  --cl-surface: #ffffff;
+  --cl-surface-2: #f1f3f6;
+  --cl-surface-3: #e7eaef;
+  --cl-border: #e3e7ed;
+  --cl-border-strong: #cbd2dc;
+  --cl-fg: #0f1729;
+  --cl-fg-muted: #4f5b6d;
+  --cl-fg-subtle: #7a8599;
+
+  --cl-brand: #2f5bea;
+  --cl-brand-hover: #2449c7;
+  --cl-brand-fg: #ffffff;
+  --cl-brand-soft: #e8eefd;
+
+  --cl-positive: #0f8a4f;
+  --cl-positive-soft: #e3f5ec;
+  --cl-negative: #c9332b;
+  --cl-negative-soft: #fbe9e8;
+  --cl-warning: #a35f00;
+  --cl-warning-soft: #fdf1dc;
+  --cl-info: #2f5bea;
+  --cl-info-soft: #e8eefd;
+
+  --cl-ring: #2f5bea;
+  color-scheme: light;
+}
+
+.dark {
+  --cl-bg: #0b0f14;
+  --cl-surface: #121820;
+  --cl-surface-2: #18202a;
+  --cl-surface-3: #212b37;
+  --cl-border: #232d3a;
+  --cl-border-strong: #334155;
+  --cl-fg: #e7ebf1;
+  --cl-fg-muted: #a3adbd;
+  --cl-fg-subtle: #7a8597;
+
+  --cl-brand: #6b8cff;
+  --cl-brand-hover: #87a2ff;
+  --cl-brand-fg: #0b0f14;
+  --cl-brand-soft: #1a2442;
+
+  --cl-positive: #3ccf84;
+  --cl-positive-soft: #10291d;
+  --cl-negative: #ff6b63;
+  --cl-negative-soft: #331614;
+  --cl-warning: #f5b544;
+  --cl-warning-soft: #2e230f;
+  --cl-info: #6b8cff;
+  --cl-info-soft: #1a2442;
+
+  --cl-ring: #6b8cff;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    min-height: 100dvh;
+  }
+  /* Números alinhados em colunas (tabelas, cards de métricas) */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--cl-ring);
+    outline-offset: 2px;
+  }
+}

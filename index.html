@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carteira Lab — simulador de carteiras e análise de risco</title>
+    <meta
+      name="description"
+      content="Monte uma carteira com ações, FIIs, ETFs e renda fixa da B3 e veja retorno, volatilidade, Sharpe, drawdown, beta, correlação e fronteira eficiente."
+    />
+    <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="Carteira Lab — simulador de carteiras e análise de risco" />
+    <meta
+      property="og:description"
+      content="Backtest de carteiras da B3 com métricas de risco, comparação com CDI e Ibovespa e fronteira eficiente."
+    />
+    <meta property="og:image" content="/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--
+      Aplica o tema (claro/escuro) ANTES de o React carregar, para não "piscar".
+      Preferência salva em localStorage['carteira-lab:tema'] = 'claro' | 'escuro' | 'sistema'.
+    -->
+    <script>
+      ;(function () {
+        try {
+          var pref = localStorage.getItem('carteira-lab:tema') || 'sistema'
+          var dark = pref === 'escuro' || (pref === 'sistema' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.classList.toggle('dark', dark)
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>O Carteira Lab precisa de JavaScript habilitado para funcionar.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
