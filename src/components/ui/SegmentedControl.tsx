@@ -72,7 +72,8 @@ export function SegmentedControl<T extends string>({
             className={cn(
               'relative flex flex-auto items-center justify-center rounded-md font-medium whitespace-nowrap text-fg-muted select-none',
               'transition-[color,background-color,box-shadow] duration-150 hover:text-fg',
-              size === 'sm' ? 'h-9 px-2.5 text-sm sm:h-7 sm:px-2 sm:text-xs' : 'h-9 px-3 text-sm sm:h-8',
+              // No celular, cada opção tem 40 px de altura (alvo de toque); com mouse, encolhe
+              size === 'sm' ? 'h-10 px-2.5 text-sm sm:h-7 sm:px-2 sm:text-xs' : 'h-10 px-3 text-sm sm:h-8',
               // Selecionado: "pílula" clara com borda na cor da marca (contraste ≥ 3:1 com o trilho)
               'has-checked:bg-surface has-checked:text-brand has-checked:shadow-raised has-checked:ring-1 has-checked:ring-brand dark:has-checked:bg-surface-3',
               'has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-ring',
