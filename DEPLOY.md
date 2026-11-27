@@ -59,16 +59,18 @@ git config --global user.email "123456+seu-usuario@users.noreply.github.com"
 Na pasta do projeto, rode (troque `seu-usuario` pelo seu usuário do GitHub):
 
 ```powershell
-git add -A
-git commit -m "Carteira Lab v1.0"
+# 1) O histórico foi criado com uma identidade provisória: este comando passa todos os commits para o seu nome
+git rebase --root --exec "git commit --amend --no-edit --reset-author"
+# 2) Liga a pasta ao seu repositório e envia
 git remote add origin https://github.com/seu-usuario/carteira-lab.git
 git push -u origin main
 ```
 
+Se você editou algum arquivo antes disso (por exemplo `src/content/autor.ts`), salve a mudança antes do passo 1 com `git add -A` e `git commit -m "Atualiza dados do autor"`.
+
 Na primeira vez, vai abrir uma janela pedindo para **entrar no GitHub pelo navegador**. Autorize, e o envio continua sozinho.
 Atualize a página do repositório no GitHub: o código e o README devem aparecer.
 
-> Se o `git commit` disser "nothing to commit", tudo bem: siga para o `git remote add`.
 
 ## 5. Publicar na Vercel
 
