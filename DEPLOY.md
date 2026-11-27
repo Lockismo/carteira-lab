@@ -6,7 +6,7 @@ Guia passo a passo para quem nunca usou GitHub nem Vercel. Leva uns 20 minutos e
 - **Vercel** pega o código do GitHub, monta o site e o coloca no ar com um endereço `https://...vercel.app`. A cada atualização que você enviar ao GitHub, a Vercel publica a nova versão sozinha.
 
 > Todos os comandos abaixo são digitados no **PowerShell**, dentro da pasta do projeto.
-> Para abrir o PowerShell já na pasta: abra a pasta `C:\Users\João\carteira-lab` no Explorador de Arquivos, clique na barra de endereço, digite `powershell` e aperte Enter.
+> Para abrir o PowerShell já na pasta: abra a pasta do projeto (ex.: `C:\Users\SeuUsuario\carteira-lab`) no Explorador de Arquivos, clique na barra de endereço, digite `powershell` e aperte Enter.
 
 ---
 
