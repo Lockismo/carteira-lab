@@ -4,7 +4,7 @@
 
 Monte uma carteira com ações, FIIs, ETFs e renda fixa pós-fixada e veja como ela teria se comportado: retorno, volatilidade, Sharpe, drawdown, beta, correlação entre os ativos, fronteira eficiente e o efeito do rebalanceamento. Tudo com dados históricos reais e comparação com o CDI, o Ibovespa e a inflação.
 
-🔗 **Demo:** _adicione aqui o link da Vercel_ · 👤 **Autor:** _seu nome_ ([LinkedIn](https://www.linkedin.com/in/seu-perfil))
+🔗 **Demo:** **[carteiralab.vercel.app](https://carteiralab.vercel.app)** · 👤 **Autor:** João Rosauro Tosta de Andrade ([LinkedIn](https://www.linkedin.com/in/joaorosauro/))
 
 ![Visão geral do simulador](docs/screenshots/visao-geral.png)
 

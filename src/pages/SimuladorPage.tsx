@@ -210,7 +210,7 @@ export default function SimuladorPage() {
                     disabled={hasCdi || full}
                     onClick={() => dispatch({ type: 'add', asset: CDI_ASSET })}
                   >
-                    {hasCdi ? 'Renda fixa (CDI) incluída' : 'Adicionar renda fixa (100% do CDI)'}
+                    {hasCdi ? 'Renda fixa incluída' : 'Renda fixa (CDI)'}
                   </Button>
                   <InfoTip termo="rendaFixaCdi" size="sm" />
                   {state.items.length > 0 && (
