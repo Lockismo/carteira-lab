@@ -16,9 +16,9 @@ export interface Autor {
 }
 
 export const AUTOR: Autor = {
-  nome: 'Seu Nome',
+  nome: 'João Rosauro Tosta de Andrade',
   descricao: 'Estudante de Administração no Ibmec · mercado financeiro e consultoria',
-  linkedin: 'https://www.linkedin.com/in/seu-perfil',
-  github: 'https://github.com/seu-usuario',
-  repositorio: 'https://github.com/seu-usuario/carteira-lab',
+  linkedin: 'https://www.linkedin.com/in/joaorosauro/',
+  github: 'https://github.com/Lockismo',
+  repositorio: 'https://github.com/Lockismo/carteira-lab',
 }
