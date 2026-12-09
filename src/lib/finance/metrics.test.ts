@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   annualizedReturn,
   annualizedVolatility,
+  arithmeticAnnualReturn,
   beta,
   buildIpcaIndex,
   computeMetrics,
@@ -225,6 +226,15 @@ describe('IPCA pró-rata por dia corrido', () => {
   })
 })
 
+describe('arithmeticAnnualReturn (média diária × 252)', () => {
+  it('é a média aritmética × períodos por ano, sem compor', () => {
+    // média de [0,1; −0,05; 0,02] = 0,0233333 → × 252 = 5,88
+    expect(arithmeticAnnualReturn([0.1, -0.05, 0.02])).toBeCloseTo(5.88, 12)
+    expect(arithmeticAnnualReturn([0.01, 0.03], 12)).toBeCloseTo(0.24, 12)
+    expect(arithmeticAnnualReturn([])).toBeNaN()
+  })
+})
+
 describe('computeMetrics', () => {
   it('reúne as métricas de forma consistente', () => {
     const dates = ['2024-01-02', '2024-01-03', '2024-01-04', '2024-01-05']
@@ -246,6 +256,35 @@ describe('computeMetrics', () => {
     expect(m.sharpe).not.toBeNull()
     expect(m.beta).toBeCloseTo(beta(returns, ibov)!, 15)
     expect(m.drawdown.maxDrawdown).toBeCloseTo(-0.01, 12)
+  })
+
+  it('expõe as duas convenções de taxa anual e o Sharpe fecha com as médias diárias × 252', () => {
+    const dates = ['2024-01-02', '2024-01-03', '2024-01-04', '2024-01-05']
+    const returns = [0.02, -0.01, 0.015]
+    const sim: SimulationResult = { dates, wealth: wealthFromReturns(returns, 1000), returns, rebalanceDates: [], finalWeights: [1] }
+    const cdi = [0.0004, 0.0005, 0.0003]
+    const m = computeMetrics({ sim, cdiReturns: cdi, benchmarkReturns: [0.01, -0.005, 0.012] })
+    // média diária × 252: carteira (0,02 − 0,01 + 0,015) / 3 × 252 = 2,1; CDI 0,0004 × 252 = 0,1008
+    expect(m.meanAnnualReturn).toBeCloseTo(2.1, 12)
+    expect(m.cdiMeanAnnual).toBeCloseTo(0.1008, 12)
+    // composto: (1 + acumulado)^(252 / 3) − 1
+    expect(m.cdiAnnualized).toBeCloseTo(Math.pow(1.0004 * 1.0005 * 1.0003, 84) - 1, 12)
+    // Sharpe = (retorno médio − CDI médio) ÷ (desvio do excesso × √252): o card mostra exatamente o numerador
+    const excess = returns.map((r, i) => r - cdi[i])
+    expect(m.sharpe).toBeCloseTo((m.meanAnnualReturn - m.cdiMeanAnnual) / annualizedVolatility(excess), 12)
+  })
+
+  it('CDI constante: a média diária × 252 fica abaixo do composto (13,0% composto ≈ 12,2%)', () => {
+    const daily = Math.pow(1.13, 1 / 252) - 1
+    const n = 252
+    const cdi = new Array<number>(n).fill(daily)
+    const dates = Array.from({ length: n + 1 }, (_, i) => `2024-01-${String(1 + (i % 28)).padStart(2, '0')}`)
+    const sim: SimulationResult = { dates, wealth: wealthFromReturns(cdi, 1), returns: cdi, rebalanceDates: [], finalWeights: [1] }
+    const m = computeMetrics({ sim, cdiReturns: cdi, benchmarkReturns: cdi.map((_, i) => (i % 2 ? 0.01 : -0.01)) })
+    expect(m.cdiAnnualized).toBeCloseTo(0.13, 12)
+    // 252 × (1,13^(1/252) − 1) = 252 × 0,000485108… = 0,122247…
+    expect(m.cdiMeanAnnual).toBeCloseTo(0.122247, 6)
+    expect(m.cdiMeanAnnual).toBeLessThan(m.cdiAnnualized)
   })
 
   it('"% do CDI" é null quando o CDI acumulado não é positivo', () => {

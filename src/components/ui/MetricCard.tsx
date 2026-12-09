@@ -34,6 +34,8 @@ export interface MetricCardProps extends Omit<ComponentProps<'div'>, 'children'>
   tone?: MetricTone
   /** Comparação abaixo do valor: texto livre ou uma lista de { label, value } */
   comparison?: ReactNode | readonly MetricComparison[]
+  /** Nota curta abaixo da comparação (ex.: a convenção das taxas usadas) */
+  comparisonNote?: ReactNode
   /** Mostra o esqueleto de carregamento no lugar do valor */
   loading?: boolean
   /** Ícone decorativo no canto */
@@ -60,6 +62,7 @@ export function MetricCard({
   sublabel,
   tone = 'neutral',
   comparison,
+  comparisonNote,
   loading = false,
   icon,
   size = 'md',
@@ -123,6 +126,7 @@ export function MetricCard({
               ) : (
                 comparison
               )}
+              {comparisonNote && <p className="mt-1.5 text-fg-subtle">{comparisonNote}</p>}
             </div>
           )}
         </>

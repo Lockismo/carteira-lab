@@ -58,7 +58,7 @@ export function MetricsGrid({ result }: { result: AnalysisResult }) {
         termo="retornoAnualizado"
         value={formatPercent(m.annualizedReturn, 2, true)}
         tone={tone(m.annualizedReturn)}
-        sublabel="ao ano"
+        sublabel="ao ano · juros compostos"
         comparison={[
           { label: 'CDI', value: formatPercent(m.cdiAnnualized, 1) },
           { label: 'Ibovespa', value: formatPercent(m.benchmarkAnnualized, 1) },
@@ -77,6 +77,11 @@ export function MetricsGrid({ result }: { result: AnalysisResult }) {
         value={formatNumber(m.sharpe)}
         tone={tone(m.sharpe)}
         sublabel={m.sharpe === null ? 'indefinido (sem risco)' : m.sharpe >= 1 ? 'bom retorno por risco' : m.sharpe > 0 ? 'acima do CDI' : 'abaixo do CDI'}
+        comparison={[
+          { label: 'Retorno médio', value: formatPercent(m.meanAnnualReturn, 1) },
+          { label: 'CDI médio', value: formatPercent(m.cdiMeanAnnual, 1) },
+        ]}
+        comparisonNote="média diária × 252, sem compor"
       />
       <MetricCard
         label="Drawdown máximo"
@@ -104,7 +109,7 @@ export function MetricsGrid({ result }: { result: AnalysisResult }) {
         termo="retornoReal"
         value={m.realReturn ? formatPercent(m.realReturn.annualized, 2, true) : '—'}
         tone={tone(m.realReturn?.annualized)}
-        sublabel={m.realReturn ? `ao ano · IPCA até ${formatMonthYear(m.realReturn.until)}` : 'IPCA indisponível'}
+        sublabel={m.realReturn ? `ao ano · juros compostos · IPCA até ${formatMonthYear(m.realReturn.until)}` : 'IPCA indisponível'}
         comparison={m.realReturn ? [{ label: 'IPCA no período', value: formatPercent(m.realReturn.ipcaCumulative, 1) }] : undefined}
       />
     </div>

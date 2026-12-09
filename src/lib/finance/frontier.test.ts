@@ -8,6 +8,7 @@ import {
   sampleGamma,
   simulateFrontier,
 } from './frontier'
+import { annualizedReturn, arithmeticAnnualReturn } from './metrics'
 import { covarianceMatrix, mean, sampleVariance } from './stats'
 import type { AlignedData, FrontierInput, FrontierResult } from './types'
 
@@ -104,6 +105,8 @@ describe('fronteira eficiente — 2 ativos não correlacionados (fórmulas anal�
     expect(res.assets[0]).toEqual({ ticker: 'A1', risk: expect.closeTo(0.3, 12), ret: expect.closeTo(0.15, 12) })
     expect(res.assets[1]).toEqual({ ticker: 'A2', risk: expect.closeTo(0.1, 12), ret: expect.closeTo(0.08, 12) })
     expect(res.riskFree).toBeCloseTo(0.05, 12)
+    // sem o CDI composto na entrada, a tela não tem o que mostrar ao lado
+    expect(res.riskFreeCompound).toBeNull()
     expect(res.samples).toBe(DEFAULT_FRONTIER_SAMPLES)
     expect(res.risk).toBeInstanceOf(Float64Array)
     expect(res.risk).toHaveLength(DEFAULT_FRONTIER_SAMPLES)
@@ -247,6 +250,7 @@ describe('fronteira eficiente — casos de borda', () => {
     expect(() => simulateFrontier({ ...ok, covDaily: [[Number.NaN, 0], [0, 1]] })).toThrow(/covariância/)
     expect(() => simulateFrontier({ ...ok, userWeights: [Number.NaN, 1] })).toThrow(/peso/)
     expect(() => simulateFrontier({ ...ok, samples: -1 })).toThrow(/amostras/)
+    expect(() => simulateFrontier({ ...ok, riskFreeCompound: Number.NaN })).toThrow(/CDI composto/)
   })
 })
 
@@ -348,5 +352,15 @@ describe('buildFrontierInput', () => {
 
   it('lança erro se o número de pesos não bater com o de ativos', () => {
     expect(() => buildFrontierInput(aligned, [1])).toThrow(/pesos/)
+  })
+
+  it('o CDI da fronteira bate com o da Visão geral nas duas convenções', () => {
+    const fi = buildFrontierInput(aligned, [0.6, 0.4], { samples: 20 })
+    const res = simulateFrontier(fi)
+    // média diária × 252 (a mesma do Sharpe dos cards) e composto (o do card de retorno anualizado)
+    expect(res.riskFree).toBeCloseTo(arithmeticAnnualReturn(aligned.cdiReturns), 15)
+    expect(res.riskFreeCompound).toBeCloseTo(annualizedReturn(aligned.cdiReturns), 15)
+    // CDI positivo: o composto fica acima da média diária × 252
+    expect(res.riskFreeCompound!).toBeGreaterThan(res.riskFree)
   })
 })

@@ -40,7 +40,7 @@ function OptimalCard({
           {title} <InfoTip termo={termo} size="sm" />
         </CardTitle>
         <CardDescription className="tabular-nums">
-          Retorno esperado {formatPercent(portfolio.ret, 1)} · volatilidade {formatPercent(portfolio.risk, 1)} · Sharpe {formatNumber(portfolio.sharpe)}
+          Retorno médio histórico {formatPercent(portfolio.ret, 1)} · volatilidade {formatPercent(portfolio.risk, 1)} · Sharpe {formatNumber(portfolio.sharpe)}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -165,7 +165,7 @@ export function RebalancePanel({
               <tr className="text-left text-xs text-fg-subtle">
                 <th className="pb-2 font-medium">Regra</th>
                 <th className="pb-2 text-right font-medium">Valor final</th>
-                <th className="pb-2 text-right font-medium">Retorno a.a.</th>
+                <th className="pb-2 text-right font-medium">Retorno a.a. (composto)</th>
                 <th className="pb-2 text-right font-medium">Volatilidade</th>
                 <th className="pb-2 text-right font-medium">Sharpe</th>
                 <th className="pb-2 text-right font-medium">Drawdown máx.</th>
@@ -204,7 +204,10 @@ export function RebalancePanel({
               })}
             </tbody>
           </table>
-          <p className="mt-3 text-xs text-fg-subtle">Sem custos de corretagem nem impostos sobre as vendas do rebalanceamento.</p>
+          <p className="mt-3 text-xs text-fg-subtle">
+            Retorno a.a. composto, como no card de retorno anualizado. O Sharpe usa médias diárias × 252 (sem compor), como na Visão geral e na
+            fronteira eficiente. Sem custos de corretagem nem impostos sobre as vendas do rebalanceamento.
+          </p>
         </CardContent>
       </Card>
     </div>

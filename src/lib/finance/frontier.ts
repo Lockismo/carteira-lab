@@ -4,10 +4,12 @@
  * Entradas anualizadas:
  *   μ_ann = 252 × média(retornos diários)   ← média ARITMÉTICA
  *   Σ_ann = 252 × covariância amostral diária
- * Atenção: μ_ann é o "retorno esperado" de Markowitz (aritmético) e por isso é
- * diferente — em geral maior — do retorno anualizado GEOMÉTRICO mostrado nos cards
- * (a diferença é ≈ σ²/2, o "arrasto da volatilidade"). Os dois estão corretos; só
- * respondem a perguntas diferentes.
+ * Atenção: μ_ann é o retorno médio histórico (o "retorno esperado" de Markowitz,
+ * aritmético) e por isso difere do retorno anualizado GEOMÉTRICO (composto) dos cards:
+ * em ativos voláteis costuma ser maior (≈ σ²/2, o "arrasto da volatilidade"); no CDI,
+ * um pouco menor (não compõe os juros). Os dois estão corretos; só respondem a
+ * perguntas diferentes, e a interface rotula cada um. A fronteira PRECISA da média
+ * aritmética: só ela é linear nos pesos (ret = w·μ).
  *
  * Para cada carteira w (só compra, 100% investida, sem alavancagem):
  *   ret = w·μ_ann   risco = √(wᵀ Σ_ann w)   Sharpe = (ret − rf) / risco,  rf = 252 × CDI médio diário
@@ -22,6 +24,7 @@
  * as avaliadas (simuladas + cantos). Gerador pseudoaleatório com semente
  * (mulberry32): mesma semente → resultado idêntico.
  */
+import { annualizedReturn } from './metrics'
 import { covarianceMatrix, mean } from './stats'
 import type { AlignedData, FrontierInput, FrontierPortfolio, FrontierResult } from './types'
 import { TRADING_DAYS_PER_YEAR } from './types'
@@ -152,6 +155,9 @@ function validateInput(input: FrontierInput): number {
     if (!Number.isFinite(input.userWeights[i])) throw new Error('Fronteira eficiente: há um peso inválido na carteira.')
   }
   if (!Number.isFinite(input.riskFreeDaily)) throw new Error('Fronteira eficiente: taxa livre de risco inválida.')
+  if (input.riskFreeCompound !== undefined && !Number.isFinite(input.riskFreeCompound)) {
+    throw new Error('Fronteira eficiente: CDI composto inválido.')
+  }
   if (!Number.isFinite(input.samples) || input.samples < 0) throw new Error('Fronteira eficiente: quantidade de amostras inválida.')
   if (!Number.isFinite(input.seed)) throw new Error('Fronteira eficiente: semente inválida.')
   return k
@@ -250,6 +256,7 @@ export function simulateFrontier(input: FrontierInput): FrontierResult {
     user,
     assets,
     riskFree: rf,
+    riskFreeCompound: input.riskFreeCompound ?? null,
     samples,
   }
 }
@@ -257,7 +264,8 @@ export function simulateFrontier(input: FrontierInput): FrontierResult {
 /**
  * Monta a entrada da fronteira a partir das séries alinhadas:
  * média e covariância AMOSTRAL dos retornos diários de cada ativo; taxa livre de
- * risco = média do retorno diário do CDI na mesma janela.
+ * risco = média do retorno diário do CDI na mesma janela (e, só para exibição, o CDI
+ * anualizado composto, como nos cards).
  */
 export function buildFrontierInput(
   aligned: AlignedData,
@@ -272,6 +280,7 @@ export function buildFrontierInput(
     meanDaily: aligned.assetReturns.map((r) => mean(r)),
     covDaily: covarianceMatrix(aligned.assetReturns),
     riskFreeDaily: mean(aligned.cdiReturns),
+    riskFreeCompound: annualizedReturn(aligned.cdiReturns),
     userWeights: userWeights.slice(),
     samples: opts?.samples ?? DEFAULT_FRONTIER_SAMPLES,
     seed: opts?.seed ?? DEFAULT_FRONTIER_SEED,

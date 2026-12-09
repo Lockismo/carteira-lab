@@ -3,7 +3,10 @@
  *
  * Metodologia (decidida com o usuário — ver também a página "Sobre"):
  * - Retornos SIMPLES diários (nunca logarítmicos); 252 pregões por ano.
- * - Retorno anualizado GEOMÉTRICO: (1 + acumulado)^(252 / nIntervalos) − 1.
+ * - Retorno anualizado GEOMÉTRICO (composto): (1 + acumulado)^(252 / nIntervalos) − 1.
+ *   É o "Retorno anualizado" e o "CDI … a.a." dos cards.
+ * - Média diária × 252 (ARITMÉTICA, sem juros compostos): base do Sharpe e da fronteira.
+ *   Por não compor, o CDI fica um pouco ABAIXO do composto (ex.: 12,2% contra 13,0% a.a.).
  * - Volatilidade anualizada: desvio-padrão AMOSTRAL (n − 1) dos retornos diários × √252.
  * - Sharpe: média(r − rf) / desvio amostral(r − rf) × √252, com o excesso calculado
  *   DIA A DIA sobre o CDI do mesmo intervalo (e não "retorno anual − CDI anual").
@@ -34,6 +37,15 @@ export function annualizedReturn(returns: readonly number[], periodsPerYear: num
   const growth = 1 + cumulativeReturn(returns)
   if (!(growth > 0)) return -1
   return Math.pow(growth, periodsPerYear / n) - 1
+}
+
+/**
+ * Retorno médio anualizado ARITMÉTICO: média dos retornos diários × periodsPerYear.
+ * É a convenção do Sharpe (numerador = média do excesso × 252) e da fronteira eficiente.
+ * Não compõe os juros, por isso difere do retorno anualizado geométrico. n = 0 → NaN.
+ */
+export function arithmeticAnnualReturn(returns: readonly number[], periodsPerYear: number = TRADING_DAYS_PER_YEAR): number {
+  return mean(returns) * periodsPerYear
 }
 
 /** Volatilidade anualizada: desvio-padrão amostral dos retornos × √periodsPerYear. n < 2 → NaN. */
@@ -269,6 +281,8 @@ export function computeMetrics(input: MetricsInput): PortfolioMetrics {
     beta: beta(sim.returns, benchmarkReturns),
     cdiCumulative,
     cdiAnnualized: annualizedReturn(cdiReturns),
+    meanAnnualReturn: arithmeticAnnualReturn(sim.returns),
+    cdiMeanAnnual: arithmeticAnnualReturn(cdiReturns),
     // "% do CDI" = razão entre os retornos ACUMULADOS (convenção de mercado em renda fixa)
     percentOfCdi: cdiCumulative > 0 ? cumulative / cdiCumulative : null,
     benchmarkCumulative: cumulativeReturn(benchmarkReturns),

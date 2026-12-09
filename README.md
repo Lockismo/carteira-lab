@@ -69,11 +69,12 @@ A metodologia completa, com fórmulas, está na página **Sobre** do app.
 - **Retornos simples** diários em todos os cálculos. Só com eles o retorno da carteira é exatamente a média ponderada dos ativos; retornos logarítmicos não somam entre ativos.
 - **252 dias úteis** por ano, no calendário de pregões da B3 (vindo do próprio Ibovespa).
 - **Retorno total**: dividendos, JCP e rendimentos de FII reinvestidos, `r(t) = [P(t) + D(t)] / P(t−1) − 1`.
-- **Anualizado** = `(1 + R)^(252/n) − 1`. **Volatilidade** = desvio-padrão amostral × √252.
+- **Anualizado** = `(1 + R)^(252/n) − 1` (composto). **Volatilidade** = desvio-padrão amostral × √252.
 - **Sharpe** = média do excesso diário sobre o CDI ÷ desvio-padrão do excesso × √252.
+- **Duas convenções de taxa anual, rotuladas em cada tela**: o retorno anualizado e o CDI/Ibovespa dos cards são **compostos**; o Sharpe e a fronteira eficiente usam a **média diária × 252** (aritmética, a convenção de Markowitz, a única linear nos pesos). Por isso o mesmo CDI aparece como, por exemplo, 13,0% a.a. composto e 12,2% a.a. na média diária; o card do Sharpe mostra o CDI médio usado na conta e a legenda da fronteira mostra os dois números lado a lado.
 - **Beta** = `cov(carteira, Ibovespa) / var(Ibovespa)`. **Drawdown** = `W(t)/max(W) − 1`.
 - **CDI**: composto dia a dia. Os dias com CDI mas **sem pregão** (24/12 e 31/12) entram no pregão seguinte, em vez de serem descartados; ignorá-los subestimaria o CDI em cerca de 0,1 p.p. ao ano.
-- **Fronteira eficiente**: 10.000 carteiras com semente fixa e amostragem de Dirichlet mista (cobre melhor as bordas do simplex), sem venda a descoberto, com μ e Σ históricos anualizados.
+- **Fronteira eficiente**: 10.000 carteiras com semente fixa e amostragem de Dirichlet mista (cobre melhor as bordas do simplex), sem venda a descoberto, com μ (retorno médio histórico) e Σ históricos anualizados.
 - **Rebalanceamento** no último pregão de cada mês, trimestre ou ano, sem custos nem impostos.
 
 ## Decisões técnicas que valem destacar

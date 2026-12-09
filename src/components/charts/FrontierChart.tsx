@@ -1,5 +1,7 @@
 /**
- * Fronteira eficiente: risco (x) × retorno esperado (y) das 10.000 carteiras sorteadas.
+ * Fronteira eficiente: risco (x) × retorno médio histórico (y) das 10.000 carteiras sorteadas.
+ * Retorno, CDI e Sharpe desta tela estão em média diária × 252 (aritmético); a legenda
+ * diz isso e mostra o CDI composto da Visão geral ao lado, para as duas telas baterem.
  *
  * - A nuvem é desenhada num <canvas> (10 mil pontos em SVG travariam o celular),
  *   colorida pelo Sharpe numa rampa sequencial de um só matiz.
@@ -9,6 +11,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatNumber, formatPercent } from '../../lib/format'
+import { InfoTip } from '../ui/InfoTip'
 import type { FrontierPortfolio, FrontierResult } from '../../lib/finance/types'
 import { ChartEmpty } from './ChartEmpty'
 import { ChartLegend } from './ChartLegend'
@@ -155,7 +158,7 @@ export function FrontierChart({ result, height = 380, className }: Props) {
   })
 
   const describe = (p: { risk: number; ret: number; sharpe: number | null }) =>
-    `retorno esperado ${formatPercent(p.ret, 1)}, volatilidade ${formatPercent(p.risk, 1)}, Sharpe ${formatNumber(p.sharpe)}`
+    `retorno médio histórico ${formatPercent(p.ret, 1)}, volatilidade ${formatPercent(p.risk, 1)}, Sharpe ${formatNumber(p.sharpe)}`
 
   return (
     <div className={cx('chart-root flex flex-col gap-2', className)}>
@@ -202,7 +205,7 @@ export function FrontierChart({ result, height = 380, className }: Props) {
               Volatilidade (risco, % a.a.)
             </text>
             <text transform={`translate(12 ${M.top + scales.plotH / 2}) rotate(-90)`} textAnchor="middle" fontSize={11} fill={CHART_VARS.textMuted}>
-              Retorno esperado (% a.a.)
+              Retorno médio histórico (% a.a.)
             </text>
 
             <clipPath id="frontier-plot">
@@ -251,16 +254,17 @@ export function FrontierChart({ result, height = 380, className }: Props) {
 
         {hover && hovered && (
           <div
-            className="pointer-events-none absolute z-10"
+            // w-max: perto da borda direita o bloco absoluto encolheria e cortaria "Retorno médio histórico"
+            className="pointer-events-none absolute z-10 w-max"
             style={{
-              left: Math.min(Math.max(8, hover.x + 14), Math.max(8, width - 220)),
+              left: Math.min(Math.max(8, hover.x + 14), Math.max(8, width - 236)),
               top: Math.max(4, hover.y - 90),
             }}
           >
             <ChartTooltip
               title={hovered.title}
               rows={[
-                { key: 'r', label: 'Retorno esperado', value: formatPercent(hovered.ret, 1), color: CHART_VARS.text },
+                { key: 'r', label: 'Retorno médio histórico', value: formatPercent(hovered.ret, 1), color: CHART_VARS.text },
                 { key: 'v', label: 'Volatilidade', value: formatPercent(hovered.risk, 1), color: CHART_VARS.text },
                 { key: 's', label: 'Sharpe', value: formatNumber(hovered.sharpe), color: CHART_VARS.text },
               ]}
@@ -269,8 +273,18 @@ export function FrontierChart({ result, height = 380, className }: Props) {
         )}
       </div>
       <p className="text-xs text-fg-subtle">
-        Cada ponto é uma carteira com os mesmos ativos e pesos sorteados. A linha tracejada parte do CDI ({formatPercent(result.riskFree, 1)} a.a.)
-        e passa pela carteira de máximo Sharpe.
+        Cada ponto é uma carteira com os mesmos ativos e pesos sorteados. A linha tracejada parte do CDI e passa pela carteira de máximo Sharpe.
+      </p>
+      <p className="text-xs text-fg-subtle">
+        <strong className="font-medium text-fg-muted">Taxas desta tela:</strong> retorno, CDI e Sharpe usam a média dos retornos diários × 252,
+        sem juros compostos <InfoTip termo="retornoMedioHistorico" size="sm" />. Nessa conta o CDI rendeu {formatPercent(result.riskFree, 1)} a.a.
+        {result.riskFreeCompound !== null && (
+          <>
+            {' '}
+            (composto, como no retorno anualizado da Visão geral: {formatPercent(result.riskFreeCompound, 1)} a.a.)
+          </>
+        )}
+        .
       </p>
     </div>
   )

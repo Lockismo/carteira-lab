@@ -6,7 +6,11 @@
  * - retornos SIMPLES diários; ano de 252 dias úteis;
  * - volatilidade = desvio-padrão amostral diário × √252;
  * - Sharpe = média do excesso diário sobre o CDI ÷ desvio-padrão do excesso × √252;
- * - fronteira: 10.000 carteiras sorteadas, sem venda a descoberto, retorno esperado = média diária × 252.
+ * - fronteira: 10.000 carteiras sorteadas, sem venda a descoberto, retorno médio histórico = média diária × 252.
+ *
+ * Duas convenções de taxa anual convivem, e cada tela diz qual usa:
+ * - COMPOSTA (geométrica): retorno anualizado, CDI e Ibovespa dos cards, retorno real, tabela de rebalanceamento;
+ * - MÉDIA DIÁRIA × 252 (aritmética): Sharpe (em todas as telas) e tudo na fronteira eficiente.
  *
  * Linguagem: simples, para quem está começando a investir, sem perder a precisão.
  */
@@ -26,7 +30,7 @@ export type TermoId =
   | 'fronteiraEficiente'
   | 'maximoSharpe'
   | 'minimaVariancia'
-  | 'retornoEsperado'
+  | 'retornoMedioHistorico'
   | 'rebalanceamento'
   | 'buyAndHold'
   | 'pesosFinais'
@@ -68,9 +72,10 @@ export const GLOSSARIO: Record<TermoId, TermoGlossario> = {
     titulo: 'Retorno anualizado',
     resumo: 'O retorno médio por ano, como se a carteira tivesse rendido sempre no mesmo ritmo.',
     explicacao:
-      'Converte o retorno acumulado em uma taxa anual equivalente, com juros compostos e 252 dias úteis por ano. Serve para comparar períodos de tamanhos diferentes.',
+      'Converte o retorno acumulado em uma taxa anual equivalente, com juros compostos e 252 dias úteis por ano. Serve para comparar períodos de tamanhos diferentes. O CDI e o Ibovespa ao lado são anualizados da mesma forma.',
     comoInterpretar: [
       '12% a.a. em 3 anos: o patrimônio cresceu como se rendesse 12% a cada ano, de forma composta.',
+      'O Sharpe e a fronteira eficiente usam outra conta (média diária × 252, sem compor). Por isso o CDI aparece um pouco menor lá, por exemplo 12,2% em vez de 13,0% a.a.',
       'Em períodos curtos (menos de 1 ano), o número pode exagerar: um mês muito bom, anualizado, parece um ano espetacular.',
       'É uma média: os anos de verdade podem ter sido bem diferentes entre si.',
     ],
@@ -94,13 +99,14 @@ export const GLOSSARIO: Record<TermoId, TermoGlossario> = {
     titulo: 'Índice de Sharpe',
     resumo: 'Quanto retorno acima do CDI a carteira entregou para cada unidade de risco.',
     explicacao:
-      'Divide o ganho acima da renda fixa (o excesso de retorno sobre o CDI) pela oscilação desse ganho. Ajuda a comparar carteiras com riscos diferentes: não basta render mais, é preciso ver quanto risco foi corrido para isso.',
+      'Divide o ganho acima da renda fixa (o excesso de retorno sobre o CDI) pela oscilação desse ganho. Ajuda a comparar carteiras com riscos diferentes: não basta render mais, é preciso ver quanto risco foi corrido para isso. Os retornos entram como média diária × 252, sem juros compostos: é a convenção usual do Sharpe e a mesma da fronteira eficiente.',
     comoInterpretar: [
+      'O card mostra os dois lados da conta: o retorno médio da carteira e o CDI médio, ambos em média diária × 252. Por não compor, esse CDI fica um pouco abaixo do CDI do card de retorno anualizado (composto).',
       'Acima de 1 costuma ser considerado bom; entre 0 e 1, houve retorno extra, mas modesto para o risco corrido.',
       'Negativo significa que a carteira perdeu para o CDI no período.',
       'Aparece como "—" quando o excesso de retorno não oscila (por exemplo, numa carteira 100% CDI).',
     ],
-    formula: 'Sharpe = média(retorno diário − CDI diário) ÷ desvio-padrão(retorno diário − CDI diário) × √252',
+    formula: 'Sharpe = (retorno médio − CDI médio) ÷ volatilidade do excesso, com médias diárias × 252 e desvio diário × √252',
   },
 
   drawdownMaximo: {
@@ -198,11 +204,12 @@ export const GLOSSARIO: Record<TermoId, TermoGlossario> = {
     titulo: 'Fronteira eficiente',
     resumo: 'Mapa de risco × retorno de milhares de combinações possíveis dos ativos da sua carteira.',
     explicacao:
-      'Sorteamos 10.000 carteiras com os mesmos ativos e pesos aleatórios (sem venda a descoberto) e calculamos o risco e o retorno esperado de cada uma com base no histórico. A borda superior da nuvem é a fronteira eficiente: o maior retorno esperado para cada nível de risco.',
+      'Sorteamos 10.000 carteiras com os mesmos ativos e pesos aleatórios (sem venda a descoberto) e calculamos o risco e o retorno médio histórico de cada uma. A borda superior da nuvem é a fronteira eficiente: o maior retorno médio para cada nível de risco.',
     comoInterpretar: [
-      'Cada ponto é uma carteira: mais acima, mais retorno esperado; mais à direita, mais risco.',
+      'Cada ponto é uma carteira: mais acima, mais retorno médio histórico; mais à direita, mais risco.',
       'Se a sua carteira está bem abaixo da borda, alguma combinação dos mesmos ativos teria dado mais retorno com o mesmo risco no período.',
-      'O "retorno esperado" aqui é a média dos retornos diários × 252, por isso difere do retorno anualizado dos cards.',
+      'O retorno e o CDI desta tela são a média dos retornos diários × 252 (sem juros compostos), por isso diferem do retorno anualizado dos cards, que é composto.',
+      '"Sua carteira" aqui mantém os pesos-alvo o tempo todo, como se fosse rebalanceada todo dia. Por isso o retorno e o Sharpe dela podem diferir um pouco dos da Visão geral, que seguem a regra de rebalanceamento escolhida.',
       'É uma análise do passado: não garante o futuro e muda bastante conforme o período.',
     ],
     formula: 'Risco = √(pesosᵀ × matriz de covariância × pesos) × √252',
@@ -217,7 +224,7 @@ export const GLOSSARIO: Record<TermoId, TermoGlossario> = {
       'Os pesos dela mostram o que teria funcionado melhor no passado, e não uma recomendação para o futuro.',
       'Costuma se concentrar nos ativos que mais subiram no período, por isso é sensível à janela escolhida.',
     ],
-    formula: 'Sharpe = (retorno esperado − CDI médio anualizado) ÷ risco',
+    formula: 'Sharpe = (retorno médio histórico − CDI médio) ÷ risco, com as médias diárias × 252',
   },
 
   minimaVariancia: {
@@ -227,21 +234,21 @@ export const GLOSSARIO: Record<TermoId, TermoGlossario> = {
       'Entre as carteiras sorteadas, é a que menos oscilou. Ela aproveita as correlações entre os ativos para reduzir o risco total.',
     comoInterpretar: [
       'Se a sua carteira inclui renda fixa (CDI), a mínima variância tende a colocar quase tudo nela.',
-      'Menor risco não significa melhor resultado: confira também o retorno esperado.',
+      'Menor risco não significa melhor resultado: confira também o retorno médio histórico.',
     ],
   },
 
-  retornoEsperado: {
-    titulo: 'Retorno esperado (fronteira)',
-    resumo: 'A média dos retornos diários × 252, usada no gráfico da fronteira eficiente.',
+  retornoMedioHistorico: {
+    titulo: 'Retorno médio histórico (média diária × 252)',
+    resumo: 'A média dos retornos diários do período × 252, sem juros compostos. É a base da fronteira eficiente e do Sharpe.',
     explicacao:
-      'É a forma clássica de estimar retorno na teoria de carteiras de Markowitz. Por ser uma média aritmética sem juros compostos, ela difere do retorno anualizado dos cards, que é composto (geométrico).',
+      'É a forma clássica de medir retorno na teoria de carteiras de Markowitz: o retorno de uma combinação de ativos é a média ponderada dos retornos médios de cada um. Por ser uma média aritmética, sem juros compostos, ela difere do retorno anualizado dos cards, que é composto (geométrico). É o que aconteceu em média no passado, não uma previsão.',
     comoInterpretar: [
       'Em ativos voláteis, costuma ficar acima do retorno anualizado dos cards, porque ignora o efeito das oscilações sobre os juros compostos.',
-      'Em renda fixa, fica um pouco abaixo, porque não compõe os juros.',
+      'Em renda fixa, fica um pouco abaixo, porque não compõe os juros: por exemplo, um CDI de 13,0% a.a. composto aparece como cerca de 12,2% a.a. nesta conta.',
       'Use para comparar pontos dentro do gráfico, não para prever quanto você vai ganhar.',
     ],
-    formula: 'Retorno esperado = média dos retornos diários × 252',
+    formula: 'Retorno médio histórico = média dos retornos diários × 252',
   },
 
   rebalanceamento: {
@@ -284,6 +291,7 @@ export const GLOSSARIO: Record<TermoId, TermoGlossario> = {
     explicacao:
       'O CDI (taxa DI) é a taxa média dos empréstimos de um dia entre bancos. Muitos CDBs, fundos DI e contas remuneradas rendem um percentual dele. Aqui ele é a taxa livre de risco usada no Sharpe e a base do ativo "Renda fixa pós-fixada (100% do CDI)".',
     comoInterpretar: [
+      'A taxa anual aparece de duas formas, sempre indicadas na tela: composta (no retorno anualizado) e como média diária × 252 (no Sharpe e na fronteira eficiente). A segunda fica um pouco menor porque não compõe os juros.',
       'É o mínimo que uma carteira com risco deveria superar para valer a pena.',
       'Rende em todos os dias úteis, inclusive em dias sem pregão na B3 (como 24/12 e 31/12).',
       'Fonte: Banco Central do Brasil (SGS, série 12).',

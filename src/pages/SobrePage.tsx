@@ -123,10 +123,22 @@ export default function SobrePage() {
               <Formula>Retorno anualizado = (1 + R_acumulado)^(252 ÷ n) − 1</Formula>
               <Formula>Volatilidade anualizada = desvio-padrão amostral dos retornos diários × √252</Formula>
               <p>n é o número de pregões (intervalos) da janela. O desvio-padrão é amostral (divisão por n − 1).</p>
+              <p>
+                <strong>Duas convenções de taxa anual</strong>, sempre indicadas na tela. O retorno anualizado, o CDI e o Ibovespa dos
+                cards, o retorno real e a tabela de rebalanceamento são <strong>compostos</strong> (fórmula acima). O Índice de Sharpe e
+                a fronteira eficiente usam a <strong>média dos retornos diários × 252</strong>, sem compor, que é a convenção da teoria
+                de carteiras. Por não compor, o CDI fica um pouco menor nessa conta: um CDI de 13,0% a.a. composto vira cerca de
+                12,2% a.a.
+              </p>
+              <Formula>Retorno médio = média dos retornos diários × 252</Formula>
             </Metodo>
             <Metodo titulo="Índice de Sharpe">
-              <p>Usa o CDI de cada dia como taxa livre de risco, calculado sobre o excesso diário de retorno:</p>
+              <p>
+                Usa o CDI de cada dia como taxa livre de risco, calculado sobre o excesso diário de retorno. As médias entram como média
+                diária × 252 (sem compor), em todas as telas:
+              </p>
               <Formula>Sharpe = média(r − CDI) ÷ desvio-padrão(r − CDI) × √252</Formula>
+              <Formula>= (retorno médio − CDI médio) ÷ volatilidade do excesso</Formula>
             </Metodo>
             <Metodo titulo="Drawdown máximo">
               <p>
@@ -161,11 +173,12 @@ export default function SobrePage() {
                 descoberto). A semente é fixa, então o resultado se repete. Parte dos sorteios favorece carteiras concentradas,
                 para cobrir bem as bordas. Para cada carteira:
               </p>
-              <Formula>Retorno esperado = Σ w_i × média diária_i × 252 · Risco = √(wᵀ Σ w × 252)</Formula>
+              <Formula>Retorno médio histórico = Σ w_i × média diária_i × 252 · Risco = √(wᵀ Σ w × 252)</Formula>
               <p>
-                O "retorno esperado" da fronteira é uma média aritmética, por isso é um pouco maior que o retorno anualizado
-                (geométrico) mostrado nos cards. Destacamos a carteira de <strong>máximo Sharpe</strong> e a de{' '}
-                <strong>mínima variância</strong> entre as sorteadas.
+                O retorno médio histórico da fronteira é uma média aritmética, sem juros compostos, porque só ela é a média ponderada
+                exata dos ativos. Por isso difere do retorno anualizado (composto) dos cards: costuma ser maior nos ativos voláteis e
+                um pouco menor na renda fixa. O CDI da fronteira e o Sharpe de cada carteira usam a mesma conta. Destacamos a carteira
+                de <strong>máximo Sharpe</strong> e a de <strong>mínima variância</strong> entre as sorteadas.
               </p>
             </Metodo>
             <Metodo titulo="Rebalanceamento">

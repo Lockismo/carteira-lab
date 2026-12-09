@@ -108,15 +108,24 @@ export interface RealReturnInfo {
 
 export interface PortfolioMetrics {
   cumulativeReturn: number
+  /** Retorno anualizado COMPOSTO (geométrico): (1 + acumulado)^(252 / n) − 1 */
   annualizedReturn: number
   annualizedVolatility: number
-  /** null quando a volatilidade do excesso é zero (ex.: carteira 100% CDI) */
+  /**
+   * Sharpe com médias diárias × 252 (aritmético): (meanAnnualReturn − cdiMeanAnnual) ÷ volatilidade do excesso.
+   * null quando a volatilidade do excesso é zero (ex.: carteira 100% CDI)
+   */
   sharpe: number | null
   drawdown: DrawdownInfo
   /** null quando a variância do Ibovespa é zero (não deve ocorrer na prática) */
   beta: number | null
   cdiCumulative: number
+  /** CDI anualizado COMPOSTO (mesma conta do annualizedReturn) */
   cdiAnnualized: number
+  /** Retorno médio da carteira: média diária × 252 (aritmético, base do Sharpe) */
+  meanAnnualReturn: number
+  /** CDI médio: média diária × 252 (aritmético; a taxa livre de risco do Sharpe e da fronteira) */
+  cdiMeanAnnual: number
   /** Retorno acumulado da carteira ÷ retorno acumulado do CDI (ex.: 1.12 = 112% do CDI); null se o CDI acumulado ≤ 0 */
   percentOfCdi: number | null
   benchmarkCumulative: number
@@ -150,6 +159,11 @@ export interface FrontierInput {
   covDaily: number[][]
   /** Média do retorno diário do CDI na janela (taxa livre de risco) */
   riskFreeDaily: number
+  /**
+   * Opcional, só para exibição: o CDI anualizado COMPOSTO da mesma janela, para a tela da
+   * fronteira mostrar as duas convenções lado a lado. Não entra em nenhum cálculo.
+   */
+  riskFreeCompound?: number
   /** Pesos da carteira do usuário (mesma ordem de tickers) */
   userWeights: number[]
   /** Quantidade de carteiras aleatórias (ex.: 10000) */
@@ -162,9 +176,9 @@ export interface FrontierPortfolio {
   weights: number[]
   /** Volatilidade anualizada (σ diário × √252) */
   risk: number
-  /** Retorno esperado anualizado (média diária × 252) */
+  /** Retorno médio histórico anualizado (média diária × 252, aritmético) */
   ret: number
-  /** (ret − rf) / risk; null se risk = 0 */
+  /** (ret − rf) / risk, com ret e rf em média diária × 252; null se risk = 0 */
   sharpe: number | null
 }
 
@@ -181,5 +195,7 @@ export interface FrontierResult {
   assets: { ticker: string; risk: number; ret: number }[]
   /** Taxa livre de risco anualizada usada (média diária do CDI × 252) */
   riskFree: number
+  /** O mesmo CDI anualizado de forma COMPOSTA (só exibição); null se a entrada não o trouxer */
+  riskFreeCompound: number | null
   samples: number
 }
